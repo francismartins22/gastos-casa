@@ -19,7 +19,11 @@
 <!-- O login da Google não abre dentro de iframes: se não houver sessão, mostra o link para entrar no browser. -->
 <div id="fallback">Não abriu? <a href="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" target="_blank" rel="noopener">Entrar com a conta Google</a> e depois volta a abrir a app.</div>
 <script>
-  setTimeout(function () { document.getElementById('fallback').style.display = 'block'; }, 8000);
+  // A app manda 'gastos-ok' quando abre; sem esse sinal ao fim de 8 s, provavelmente falta o login.
+  var t = setTimeout(function () { document.getElementById('fallback').style.display = 'block'; }, 8000);
+  addEventListener('message', function (e) {
+    if (e.data === 'gastos-ok') { clearTimeout(t); document.getElementById('fallback').style.display = 'none'; }
+  });
 </script>
 </body>
 </html>
