@@ -10,20 +10,10 @@
 <style>
   html, body { margin: 0; height: 100%; background: #f5f6f8; }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
-  #fallback { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font: 14px system-ui, sans-serif; display: none; }
-  #fallback a { color: #0f766e; }
 </style>
 </head>
 <body>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" allow="clipboard-write"></iframe>
-<!-- O login da Google não abre dentro de iframes: se não houver sessão, mostra o link para entrar no browser. -->
-<div id="fallback">Não abriu? <a href="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" target="_blank" rel="noopener">Entrar com a conta Google</a> e depois volta a abrir a app.</div>
-<script>
-  // A app manda 'gastos-ok' quando abre; sem esse sinal ao fim de 8 s, provavelmente falta o login.
-  var t = setTimeout(function () { document.getElementById('fallback').style.display = 'block'; }, 8000);
-  addEventListener('message', function (e) {
-    if (e.data === 'gastos-ok') { clearTimeout(t); document.getElementById('fallback').style.display = 'none'; }
-  });
-</script>
+<!-- Se a sessão Google expirar, a app fica com erro: abrir o link /exec uma vez no Chrome para voltar a entrar. -->
+<iframe src="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" allow="clipboard-write"></iframe>
 </body>
 </html>
