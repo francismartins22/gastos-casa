@@ -8,12 +8,28 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #f5f6f8; }
+  :root { --bg: #f3f4f7; --muted: #64748b; --track: #dfe3ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b0f14; --muted: #8b98a9; --track: #1e2630; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
+  #splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    font: 600 15px system-ui, sans-serif; color: var(--muted); transition: opacity .35s; z-index: 1; }
+  #splash img { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); }
+  #splash .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--track); border-top-color: #0f766e; animation: spin .8s linear infinite; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #splash .spin { animation-duration: 2.4s; } }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="A carregar"><img src="icon-192.png" alt=""><span>Gastos da Casa</span><div class="spin"></div></div>
 <!-- Se a sessão Google expirar, a app fica com erro: abrir o link /exec uma vez no Chrome para voltar a entrar. -->
-<iframe src="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" allow="clipboard-write"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" allow="clipboard-write"></iframe>
+<script>
+  // O "load" do iframe só dispara quando a app (e os iframes internos do Google) acabaram de carregar.
+  function esconder() { document.getElementById('splash').classList.add('hide'); }
+  document.getElementById('app').addEventListener('load', esconder);
+  setTimeout(esconder, 15000); // nunca ficar preso no ecrã de abertura
+</script>
 </body>
 </html>
