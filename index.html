@@ -8,28 +8,63 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-  :root { --bg: #f3f4f7; --muted: #64748b; --track: #dfe3ea; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0b0f14; --muted: #8b98a9; --track: #1e2630; } }
-  html, body { margin: 0; height: 100%; background: var(--bg); }
-  iframe { border: 0; width: 100%; height: 100%; display: block; }
-  #splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    font: 600 15px system-ui, sans-serif; color: var(--muted); transition: opacity .35s; z-index: 1; }
-  #splash img { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); }
-  #splash .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--track); border-top-color: #0f766e; animation: spin .8s linear infinite; }
-  #splash.hide { opacity: 0; pointer-events: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { #splash .spin { animation-duration: 2.4s; } }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0a1418}
+  iframe{border:0;width:100%;height:100%;display:block}
+  /* Ecrã de abertura (design do Francisco) */
+  #splash{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,#153c38,#0c2021 55%,#0a1418);color:#f1faf8;font-family:system-ui,Arial;display:grid;place-items:center;transition:opacity .4s}
+  #splash.hide{opacity:0;pointer-events:none}
+  .screen{text-align:center;padding:30px;width:min(100%,400px)}
+  .scene{height:220px;display:grid;place-items:center}
+  .wallet{position:relative;width:166px;height:145px;filter:drop-shadow(0 18px 22px #0008);animation:breath 2.4s ease-in-out infinite}
+  .inner{position:absolute;top:7px;left:12px;width:145px;height:90px;border:5px solid #258f80;border-radius:24px;background:linear-gradient(#075e55,#033f3c)}
+  .body{position:absolute;top:32px;width:158px;height:111px;border-radius:18px 18px 22px 22px;background:linear-gradient(145deg,#31b6a1,#087265 65%,#05564e);box-shadow:inset 0 2px 2px #8ff8da55}
+  .bars{position:absolute;bottom:28px;left:30px;display:flex;align-items:end;gap:9px;height:56px}
+  .bars i{display:block;width:16px;border-radius:5px;background:#034f49;box-shadow:inset 1px 2px 3px #002d2b99;animation:bar 1.2s ease-in-out infinite alternate}
+  .bars i:nth-child(1){height:22px}.bars i:nth-child(2){height:37px;animation-delay:.2s}.bars i:nth-child(3){height:53px;animation-delay:.4s}
+  .strap{position:absolute;right:-7px;top:70px;width:57px;height:48px;border-radius:14px;background:linear-gradient(140deg,#087c70,#034a45);display:grid;place-items:center;box-shadow:0 5px 12px #002a2a77}
+  .strap b{width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#65d9c2,#0c9987);box-shadow:0 2px 4px #003b37}
+  #splash h1{font-size:23px;letter-spacing:-.5px;margin:8px 0}
+  #splash p{font-size:13px;color:#a7c7c1;margin:9px 0}
+  .track{height:5px;width:245px;max-width:90%;border-radius:9px;background:#244440;margin:29px auto 0;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#087b6f,#65e5c8);border-radius:9px;transition:width .2s linear;box-shadow:0 0 12px #3ae3bd}
+  .pct{font-size:12px;color:#8eafa9;margin-top:12px}
+  @keyframes breath{0%,100%{transform:translateY(4px) scale(.98)}50%{transform:translateY(-5px) scale(1.03)}}
+  @keyframes bar{from{transform:scaleY(.65);transform-origin:bottom;opacity:.7}to{transform:scaleY(1);opacity:1}}
+  @media(prefers-reduced-motion:reduce){.wallet,.bars i{animation:none}}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="A carregar"><img src="icon-192.png" alt=""><span>Gastos da Casa</span><div class="spin"></div></div>
+<div id="splash">
+  <main class="screen">
+    <div class="scene"><div class="wallet"><div class="inner"></div><div class="body"><div class="bars"><i></i><i></i><i></i></div></div><div class="strap"><b></b></div></div></div>
+    <h1>As nossas finanças</h1>
+    <p id="status" aria-live="polite">A preparar o teu espaço...</p>
+    <div class="track" role="progressbar" aria-label="Carregamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+  </main>
+</div>
 <!-- Se a sessão Google expirar, a app fica com erro: abrir o link /exec uma vez no Chrome para voltar a entrar. -->
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbye_50wq0MxmUh2XhD1R-WvZDBuQU59qjLYt9rzcz5toKG34v3aA5fl3ZuF3Mk3AFiI/exec" allow="clipboard-write"></iframe>
 <script>
+(function(){
+  var fill=document.getElementById('fill'), pct=document.getElementById('pct'), status=document.getElementById('status'), track=document.getElementById('track');
+  var p=0, done=false;
+  function show(v){ p=v; var n=Math.round(v); fill.style.width=n+'%'; pct.textContent=n+'%'; track.setAttribute('aria-valuenow',String(n)); }
+  // Não se sabe quanto o Google demora: avança depressa no início e cada vez mais devagar, sem passar dos 90%.
+  var timer=setInterval(function(){
+    show(p+(90-p)*0.06);
+    if(p>=60) status.textContent='A organizar as tuas finanças...';
+  },100);
+  function terminar(){
+    if(done) return; done=true; clearInterval(timer);
+    show(100); status.textContent='Tudo pronto!';
+    setTimeout(function(){ document.getElementById('splash').classList.add('hide'); },350);
+  }
   // O "load" do iframe só dispara quando a app (e os iframes internos do Google) acabaram de carregar.
-  function esconder() { document.getElementById('splash').classList.add('hide'); }
-  document.getElementById('app').addEventListener('load', esconder);
-  setTimeout(esconder, 15000); // nunca ficar preso no ecrã de abertura
+  document.getElementById('app').addEventListener('load',terminar);
+  setTimeout(terminar,15000); // nunca ficar preso no ecrã de abertura
+})();
 </script>
 </body>
 </html>
